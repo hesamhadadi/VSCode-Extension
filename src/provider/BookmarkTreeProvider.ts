@@ -16,7 +16,8 @@ export class BookmarkTreeProvider
 
   constructor(context: vscode.ExtensionContext) {
     this.context = context;
-    this.items = this.context.workspaceState.get('qmarkItems') || [];
+    const saved = context.workspaceState.get<Parameters<typeof vscode.Uri.from>[0][]>("qmarkItems", []);
+    this.items = saved.map(uri => vscode.Uri.from(uri));
   }
 
   getTreeItem(element: FileSystemObject): FileSystemObject | Thenable<FileSystemObject> {
@@ -33,23 +34,22 @@ export class BookmarkTreeProvider
 
   addItem(uri: vscode.Uri) {
     this.items.push(uri);
-    this.saveItems();
-    this.refresh();
+    return this.saveItems();
   }
 
-  deleteItem(path: string) {
-    this.items = this.items.filter(uri => uri.path !== path);
-    this.saveItems();
-    this.refresh();
+  deleteItem(target: vscode.Uri) {
+    this.items = this.items.filter(uri => uri.toString() !== target.toString());
+    return this.saveItems();
   }
 
   deleteAll() {
     this.items = [];
-    this.saveItems();
-    this.refresh();
+    return this.saveItems();
   }
 
   private saveItems() {
-    this.context.workspaceState.update("qmarkItems", this.items);
+    const saved = this.context.workspaceState.update("qmarkItems", this.items.map(uri => uri.toJSON()));
+    this.refresh();
+    return saved;
   }
 }

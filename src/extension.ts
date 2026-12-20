@@ -9,23 +9,20 @@ export function activate(context: vscode.ExtensionContext) {
     ...[
       vscode.window.registerTreeDataProvider("qmark", bookmarkTree),
       vscode.commands.registerCommand("qmark.addItem", (args) => {
-        bookmarkTree.addItem(vscode.Uri.parse(args.path));
+        if (args) return bookmarkTree.addItem(args);
       }),
       vscode.commands.registerCommand("qmark.removeItem", (args) => {
-        bookmarkTree.deleteItem(args.resourceUri.path);
+        return bookmarkTree.deleteItem(args.resourceUri);
       }),
       vscode.commands.registerCommand("qmark.removeAllItems", () => {
-        bookmarkTree.deleteAll();
+        return bookmarkTree.deleteAll();
       }),
       vscode.commands.registerCommand("qmark.refreshEntry", () => { 
         bookmarkTree.refresh();
       }),
 
       vscode.commands.registerCommand("qmark.openFile", (file) => {
-        vscode.commands.executeCommand(
-          "vscode.open",
-          vscode.Uri.parse(file.resourceUri.path)
-        );
+        return vscode.commands.executeCommand("vscode.open", file.resourceUri);
       }),
     ]
   );

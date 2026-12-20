@@ -1,3 +1,4 @@
+export interface WorkspaceReader {
 /**
 
     Return a value.
@@ -15,5 +16,4 @@
     @return The stored value or the defaultValue.
     */
     get<T>(key: string, defaultValue: T): T;
-
-/**
+}
